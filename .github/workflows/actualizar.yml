@@ -6,8 +6,7 @@ on:
     - cron: '40 18 * * *'
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['site/**', 'pipeline/**', '.github/workflows/**']
+    branches: [main, datos]
 
 permissions:
   contents: read
@@ -24,18 +23,28 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Instalar dependencias
         run: pip install pandas zstandard
-      - name: Descargar SEPA (hoy y ayer)
-        run: python pipeline/fetch.py /tmp/sepa
-      - name: Armar datos
+      - name: Traer datos subidos desde la compu (rama datos)
+        continue-on-error: true
+        run: |
+          git fetch --depth 1 origin datos
+          mkdir -p /tmp/rama && git archive FETCH_HEAD data | tar -x -C /tmp/rama
+      - name: Descargar y armar datos (oficial o respaldo)
+        continue-on-error: true
+        run: |
+          python pipeline/fetch.py /tmp/sepa
+          python pipeline/build.py "$(cat /tmp/sepa/hoy.txt)" "$(cat /tmp/sepa/ayer.txt)" /tmp/nuevo
+      - name: Elegir los datos más recientes y armar el sitio
         run: |
           mkdir -p _site
           cp -r site/* _site/
-          python pipeline/build.py "$(cat /tmp/sepa/hoy.txt)" "$(cat /tmp/sepa/ayer.txt)" _site
+          python pipeline/elegir.py _site /tmp/nuevo /tmp/rama
           du -sh _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

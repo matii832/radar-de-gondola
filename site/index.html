@@ -6,6 +6,7 @@
 <title>Radar de Góndola · Precios de la competencia para almacenes y kioscos</title>
 <meta name="description" content="Precios de las sucursales de cadenas cerca de tu almacén, mini súper o kiosco de AMBA, actualizados todos los días.">
 <style>:root{color-scheme:light}</style>
+<script src="config.js"></script><script src="analytics.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--ink:#14211b;--green:#0f3d2e;--green2:#17543f;--amber:#f2a900;--paper:#f6f4ee;--line:#e2ddd0;--red:#c2410c;--ok:#15803d;--muted:#5d6b63}
@@ -188,7 +189,8 @@ footer{background:var(--ink);color:#b9c4bd;padding:28px 0;font-size:13px}
 </div></section>
 
 <footer><div class="wrap">
-  Radar de Góndola · Datos: SEPA – Subsecretaría de Defensa del Consumidor y Lealtad Comercial (CC BY 4.0). Direcciones: Servicio Georef – argentina.gob.ar/georef. Mapa: Instituto Geográfico Nacional (Argenmap).
+  <p style="margin:0 0 8px">Radar de Góndola · Precios del Sistema Electrónico de Publicidad de Precios Argentinos (SEPA), la base oficial donde las cadenas informan por ley el precio de cada producto en cada sucursal. No son precios inventados: se actualizan según la publicación del sitio oficial.</p>
+  <p style="margin:0"><a href="terminos.html" style="color:#f2a900">Términos de uso</a> · <a href="privacidad.html" style="color:#f2a900">Privacidad</a> · Datos: SEPA – Subsecretaría de Defensa del Consumidor y Lealtad Comercial (CC BY 4.0). Direcciones: Servicio Georef. Mapa: Instituto Geográfico Nacional (Argenmap).</p>
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -208,11 +210,11 @@ let S=[],NAMES={},center=[BARRIOS[1][1],BARRIOS[1][2]],radius=2,map=null,layer=n
 try{mine=JSON.parse(localStorage.getItem('rg_landing')||'{}')}catch(e){}
 function dist(a,b,c,d){const R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const bEl=$('barrios');
-BARRIOS.forEach((b,i)=>{const c=document.createElement('span');c.className='chip'+(i==1?' on':'');c.textContent=b[0];c.onclick=()=>{[...bEl.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');center=[b[1],b[2]];$('geoMsg').textContent='Zona: '+b[0];render()};bEl.appendChild(c)});
+BARRIOS.forEach((b,i)=>{const c=document.createElement('span');c.className='chip'+(i==1?' on':'');c.textContent=b[0];c.onclick=()=>{[...bEl.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');center=[b[1],b[2]];$('geoMsg').textContent='Zona: '+b[0];render();window.rgTrack&&rgTrack('demo_barrio',{barrio:b[0]})};bEl.appendChild(c)});
 const rEl=$('radios');
 [1,2,3].forEach(r=>{const c=document.createElement('span');c.className='chip'+(r==radius?' on':'');c.textContent=r+' km';c.onclick=()=>{[...rEl.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');radius=r;render()};rEl.appendChild(c)});
 const GEO='https://apis.datos.gob.ar/georef/api/direcciones?max=5&campos=completo&direccion=';
-function setCenter(lat,lon,txt){center=[lat,lon];$('geoMsg').textContent=txt;[...bEl.children].forEach(x=>x.classList.remove('on'));render()}
+function setCenter(lat,lon,txt){window.rgTrack&&rgTrack('demo_direccion');center=[lat,lon];$('geoMsg').textContent=txt;[...bEl.children].forEach(x=>x.classList.remove('on'));render()}
 async function geocode(){const q=$('addr').value.trim();if(!q)return;const m=$('geoMsg');m.textContent='Buscando…';
   const parts=q.split(',').map(x=>x.trim()).filter(Boolean),dir=parts[0],loc=parts[1]||'';const caba=/caba|capital|ciudad aut/i;const urls=[];
   if(caba.test(q))urls.push(GEO+encodeURIComponent(dir)+'&provincia=02');else if(loc)urls.push(GEO+encodeURIComponent(dir)+'&provincia=06&departamento='+encodeURIComponent(loc),GEO+encodeURIComponent(dir)+'&provincia=06&localidad='+encodeURIComponent(loc));else urls.push(GEO+encodeURIComponent(dir)+'&provincia=02',GEO+encodeURIComponent(dir)+'&provincia=06');
@@ -241,6 +243,7 @@ async function render(){initMap();
   $('tb').innerHTML=rows.join('');
   $('kCaro').textContent=Object.keys(mine).length?caro:'—';$('kOk').textContent=Object.keys(mine).length?ok:'—';
   document.querySelectorAll('#tb input').forEach(inp=>inp.addEventListener('change',ev=>{const v=ev.target.value.trim();if(v)mine[ev.target.dataset.p]=v;else delete mine[ev.target.dataset.p];try{localStorage.setItem('rg_landing',JSON.stringify(mine))}catch(err){}render()}))}
+document.querySelectorAll('a[href="panel.html"]').forEach(a=>a.addEventListener('click',()=>window.rgTrack&&rgTrack('click_panel',{ubicacion:a.id||a.className})));
 (async()=>{try{const [meta,suc,prod]=await Promise.all([getJSON('data/meta.json'),getJSON('data/sucursales.json'),getJSON('data/productos.json')]);S=suc;
   const set=(i,v)=>{const el=$(i);if(el)el.textContent=v};const n1=x=>x.toLocaleString('es-AR',{maximumFractionDigits:1});
   set('fechaA',meta.fecha);set('fechaB',meta.fecha);const st=meta.stats,E=st.express,D=st.dia;

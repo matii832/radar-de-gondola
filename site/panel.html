@@ -6,6 +6,7 @@
 <title>Radar de Góndola · Panel del comercio</title>
 <meta name="claude:search" content="Panel de un comercio suscripto a Radar de Góndola: busca productos de almacén y kiosco, ve el precio más barato, el promedio y el más caro en las sucursales de cadenas cercanas, sigue sus productos con semáforo de precio y recibe alertas de bajas y subas. Interfaz verde oscuro con acentos amarillos, mapa, tablas y tarjetas. Similar a un tablero de monitoreo de precios de la competencia.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="config.js"></script><script src="analytics.js"></script>
 <style>
 :root{color-scheme:light;--ink:#14211b;--green:#0f3d2e;--amber:#f2a900;--paper:#f6f4ee;--line:#e2ddd0;--red:#c2410c;--ok:#15803d;--muted:#5d6b63;--white:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -64,6 +65,15 @@ td input{width:92px;padding:6px 8px;border:1px solid #cfc8b8;border-radius:8px;t
 .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;padding:4px 8px}
 .tabs{display:flex;gap:6px;margin-bottom:8px}
 .wide{grid-column:1/-1}
+.welcome{border:2px solid var(--amber);margin-bottom:14px}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.step{display:flex;gap:10px;background:var(--paper);border-radius:12px;padding:12px}
+.step .sn{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.step.done .sn{background:var(--ok)}
+.ok{color:var(--ok);font-weight:700;font-size:14px;margin-top:6px}
+footer.pf{max-width:1280px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:13px}
+footer.pf a{color:var(--green)}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
 .mtools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .mform{display:flex;gap:8px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .mform input[type=text]{flex:1 1 160px}
@@ -75,13 +85,29 @@ td input{width:92px;padding:6px 8px;border:1px solid #cfc8b8;border-radius:8px;t
 <body>
 <header class="top"><div class="in">
   <div class="logo"><i></i>Radar de Góndola</div>
-  <div class="who"><b id="localName">Almacén La Esquina</b> · <span id="localAddr">Villa Crespo, CABA</span></div>
+  <div class="who"><b id="localName">Mi comercio</b> · <span id="localAddr">Villa Crespo, CABA</span></div>
   <span class="pill">Precios del <b id="fecha"></b></span>
   <span class="pill am">Plan Comercio · prueba gratis</span>
 </div></header>
 
 <main>
-  <div class="sample">Vista de ejemplo del panel del cliente. El comercio y "mis precios" son de muestra; los precios de las cadenas son reales y se actualizan todos los días (fuente: SEPA). <span id="loadMsg">Cargando datos…</span></div>
+  <div class="sample" id="sampleBar"><span id="demoTxt"></span> Precios oficiales del SEPA, informados por las cadenas sucursal por sucursal. <span id="loadMsg">Cargando datos…</span></div>
+
+  <section class="box welcome" id="welcome" hidden>
+    <h2>Bienvenido a Radar de Góndola</h2>
+    <p class="muted" style="margin-top:-4px">En dos pasos ves los precios de las cadenas alrededor de tu local.</p>
+    <div class="steps">
+      <div class="step" id="st1"><span class="sn">1</span><div><b>Tu comercio y su dirección</b>
+        <input type="text" id="wNom" placeholder="Nombre del comercio (ej: Almacén Don Pepe)" style="margin:8px 0">
+        <span class="muted">Escribí la dirección en la barra de abajo (calle altura, localidad) o elegí tu barrio.</span>
+        <div class="ok" id="ok1"></div></div></div>
+      <div class="step" id="st2"><span class="sn">2</span><div><b>Tus productos</b>
+        <span class="muted" style="display:block;margin:6px 0">Escaneá con el lector de códigos, buscá por nombre o importá tu lista de Excel / sistema de caja.</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" id="wScan" type="button">Escanear o buscar</button><button class="btn ghost" id="wImp" type="button">Importar mi lista</button></div>
+        <div class="ok" id="ok2"></div></div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="wOk" type="button">Listo</button><button class="btn ghost" id="wDemo" type="button">Ver con datos de ejemplo</button></div>
+  </section>
 
   <div class="bar">
     <input type="text" id="addr" placeholder="Dirección del local: calle altura, localidad (ej: Yrigoyen 4500, Lanús)">
@@ -148,6 +174,7 @@ td input{width:92px;padding:6px 8px;border:1px solid #cfc8b8;border-radius:8px;t
     </section>
   </div>
 </main>
+<footer class="pf"><p>Radar de Góndola · Los precios provienen del Sistema Electrónico de Publicidad de Precios Argentinos (SEPA), la base oficial donde las cadenas informan por ley el precio de cada producto en cada sucursal. No son precios inventados: se actualizan según la publicación del sitio oficial y la fecha se muestra arriba. No incluyen descuentos bancarios. <a href="terminos.html">Términos de uso</a> · <a href="privacidad.html">Privacidad</a></p></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -164,7 +191,9 @@ async function rec(ean){if(cache[ean]!==undefined)return cache[ean];const sh=Str
   const r=d[ean];if(!r){cache[ean]=null;return null}let j=0;const js=r.s.map(x=>j+=x);const out=new Map();js.forEach((jj,k)=>out.set(jj,r.v[k]));
   cache[ean]={p:out,pr:r.pr||{},c:r.c||{}};return cache[ean]}
 const DEF={center:[-34.5990,-58.4400],addr:'Villa Crespo, CABA',radius:2,mis:{'7790895000997':6500,'7622300829728':1990,'7790387013610':6300,'7791337007253':8900,'7790742335609':3300,'7790580199913':1100,'7791290792838':13500,'7790236018346':4200}};
-let st=DEF;try{const s=JSON.parse(localStorage.getItem('rg_panel2')||'null');if(s&&s.center)st=s}catch(e){}
+const NUEVO={center:[-34.6037,-58.3816],addr:'',radius:2,mis:{},propios:[],nombre:'',paso1:false,onbOk:false};
+let st=NUEVO;try{const s=JSON.parse(localStorage.getItem('rg_panel2')||'null');if(s&&s.center)st=s;else st=JSON.parse(JSON.stringify(NUEVO))}catch(e){st=JSON.parse(JSON.stringify(NUEVO))}
+if(st.propios===undefined)st.propios=[];
 const save=()=>{try{localStorage.setItem('rg_panel2',JSON.stringify(st))}catch(e){}};
 let sel=null,map=null,layer=null,alertMode='mis',near=[],nearSet=new Map();
 function dist(a,b,c,d){const R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -172,10 +201,10 @@ function eff(r,j){const p=r.p.get(j);if(!p)return null;const pr=r.pr[j];return p
 function stats(r){if(!r)return null;const v=[];near.forEach(([j,d])=>{const e=eff(r,j);if(e)v.push({j,d,...e})});if(!v.length)return null;v.sort((a,b)=>a.p-b.p);return {v,min:v[0],max:v[v.length-1],avg:v.reduce((s,x)=>s+x.p,0)/v.length}}
 function computeNear(){near=[];nearSet=new Map();S.forEach((s,j)=>{const d=dist(st.center[0],st.center[1],s[3],s[4]);if(d<=st.radius){near.push([j,d]);nearSet.set(j,d)}});near.sort((a,b)=>a[1]-b[1])}
 const nm=e=>byEan[e]?byEan[e][0]:e;
-[1,2,3].forEach(r=>{const c=document.createElement('span');c.className='chip';c.textContent=r+' km';c.tabIndex=0;c.onclick=()=>{st.radius=r;save();all()};c.dataset.r=r;$('radios').appendChild(c)});
+[1,2,3].forEach(r=>{const c=document.createElement('span');c.className='chip';c.textContent=r+' km';c.tabIndex=0;c.onclick=()=>{st.radius=r;save();all();window.rgTrack&&rgTrack('radio',{km:r})};c.dataset.r=r;$('radios').appendChild(c)});
 function initMap(){if(map||typeof L==='undefined')return;try{map=L.map('map',{scrollWheelZoom:false}).setView(st.center,14);
  let tl=L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{-y}.png',{maxZoom:18,attribution:'Mapa: IGN Argentina (Argenmap)'}).addTo(map);let te=0;tl.on('tileerror',()=>{if(++te===4){map.removeLayer(tl);L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap © CARTO'}).addTo(map)}});
- layer=L.layerGroup().addTo(map);map.on('click',ev=>{st.center=[ev.latlng.lat,ev.latlng.lng];st.addr='Ubicación elegida en el mapa';save();all()})}catch(e){map=null}}
+ layer=L.layerGroup().addTo(map);map.on('click',ev=>{st.center=[ev.latlng.lat,ev.latlng.lng];st.addr='Ubicación elegida en el mapa';st.paso1=true;save();all();window.rgTrack&&rgTrack('cambiar_direccion',{metodo:'mapa'})})}catch(e){map=null}}
 async function drawMap(){initMap();if(!map)return;layer.clearLayers();
  const circ=L.circle(st.center,{radius:st.radius*1000,color:'#0f3d2e',weight:1,fillOpacity:.05}).addTo(layer);
  const r=sel?await rec(sel):null,s=stats(r);
@@ -194,7 +223,7 @@ async function doSearch(){const q=norm($('q').value.trim());const box=$('res');i
    if(!hits.length){box.innerHTML='<div class="muted">El código '+esc(q)+' no aparece hoy en ninguna sucursal de cadenas de AMBA.</div>';return}}
  else{const terms=q.split(/\s+/);for(let i=0;i<PIDX.length&&hits.length<40;i++){if(terms.every(w=>NAMES[i].includes(w)))hits.push(PIDX[i][2])}}
  if(!hits.length){box.innerHTML='<div class="muted">No encontré productos con esas palabras en las cadenas de AMBA. Probá con menos palabras o la marca.</div>';return}
- box.innerHTML='<div class="muted">Buscando precios…</div>';
+ box.innerHTML='<div class="muted">Buscando precios…</div>';clearTimeout(window._tq);window._tq=setTimeout(()=>window.rgTrack&&rgTrack('buscar',{tipo:soloDig(q)?'codigo':'texto',resultados:hits.length}),1200);
  const rows=[];for(const e of hits){const r=await rec(e);rows.push({e,r,s:stats(r)})}
  if(norm($('q').value.trim())!==q)return;
  const cerca=rows.filter(x=>x.s),lejos=rows.filter(x=>!x.s);
@@ -202,7 +231,7 @@ async function doSearch(){const q=norm($('q').value.trim());const box=$('res');i
  let h=cerca.map(x=>'<div data-e="'+x.e+'"'+(x.e===sel?' class="on"':'')+'><span>'+esc(nm(x.e))+'</span><span class="muted">desde '+fmt(x.s.min.p)+'</span></div>').join('');
  if(lejos.length)h+='<div class="muted" style="cursor:default;background:var(--paper)">No se venden en tu radio de '+st.radius+' km:</div>'+lejos.map(x=>'<div data-e="'+x.e+'"'+(x.e===sel?' class="on"':'')+' style="opacity:.75"><span>'+esc(nm(x.e))+'</span><span class="muted">'+esc(lejosTxt(x))+'</span></div>').join('');
  box.innerHTML=h;
- box.querySelectorAll('[data-e]').forEach(el=>el.onclick=()=>{sel=el.dataset.e;detail();drawMap();box.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x.dataset.e===sel))})}
+ box.querySelectorAll('[data-e]').forEach(el=>el.onclick=()=>{sel=el.dataset.e;window.rgTrack&&rgTrack('ver_producto',{origen:'busqueda'});detail();drawMap();box.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x.dataset.e===sel))})}
 async function detail(){const el=$('det');if(!sel){el.innerHTML='<p class="muted">Escribí un producto para ver el precio en las sucursales de tu zona.</p>';return}
  const e=sel,r=await rec(e),s=stats(r),fol=st.mis[e]!=null,info=byEan[e]||[e,'',e];
  let h='<h3>'+esc(info[0])+'</h3><div class="muted">Código de barras '+esc(e)+(info[1]?' · '+esc(info[1]):'')+'</div>';
@@ -214,7 +243,7 @@ async function detail(){const el=$('det');if(!sel){el.innerHTML='<p class="muted
  h+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><span class="muted">Mi precio</span><input type="text" id="myP" inputmode="numeric" value="'+(fol&&st.mis[e]?st.mis[e]:'')+'" style="width:120px"><button class="btn '+(fol?'ghost':'sec')+'" id="fol">'+(fol?'Dejar de seguir':'Seguir este producto')+'</button></div>';
  h+='<div class="list"><table><thead><tr><th>Sucursal</th><th>Distancia</th><th>Precio</th></tr></thead><tbody>'+s.v.map(x=>'<tr><td><b>'+esc(S[x.j][0])+'</b><br><span class="muted">'+esc(S[x.j][1])+(S[x.j][2]?' · '+esc(S[x.j][2]):'')+'</span></td><td class="n">'+x.d.toFixed(1)+' km</td><td class="n"><b>'+fmt(x.p)+'</b>'+(x.promo?'<br><span class="promo">'+esc(x.promo)+'</span><br><span class="muted">lista '+fmt(x.lista)+'</span>':'')+'</td></tr>').join('')+'</tbody></table></div>';
  el.innerHTML=h;
- $('fol').onclick=()=>{if(st.mis[e]!=null)delete st.mis[e];else st.mis[e]=parseP($('myP').value)||0;save();all()};
+ $('fol').onclick=()=>{if(st.mis[e]!=null)delete st.mis[e];else{st.mis[e]=parseP($('myP').value)||0;window.rgTrack&&rgTrack('seguir_producto')}save();all()};
  $('myP').onchange=ev=>{const v=parseP(ev.target.value);if(v){st.mis[e]=v;save();all()}}}
 const parseP=v=>{const n=parseFloat(String(v).replace(/\$/g,'').replace(/\./g,'').replace(',','.'));return n>0?Math.round(n):null};
 async function misTable(){let caro=0;const ids=Object.keys(st.mis);const rows=[];
@@ -242,7 +271,7 @@ $('bImp').onclick=()=>{$('fImp').hidden=!$('fImp').hidden;$('fAdd').hidden=true}
 $('aCod').addEventListener('input',()=>{const c=$('aCod').value.replace(/\D/g,'').replace(/^0+/,'');if(byEan[c]){$('aNom').value=nm(c);$('aMsg').textContent='Encontrado en las cadenas: lo vamos a comparar con tu zona.'}else if(c.length>=7)$('aMsg').textContent='No lo venden las cadenas: queda como producto propio (sin comparación).'});
 $('aCod').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aPre').focus()}});
 $('fAdd').addEventListener('submit',e=>{e.preventDefault();const r=agregar($('aCod').value,$('aNom').value,$('aPre').value);
- if(!r){$('aMsg').textContent='Poné al menos el nombre o el código.';return}save();$('aMsg').textContent=(r==='cadena'?'Agregado y comparado con tu zona.':'Agregado como producto propio.');$('aCod').value='';$('aNom').value='';$('aPre').value='';$('aCod').focus();all()});
+ if(!r){$('aMsg').textContent='Poné al menos el nombre o el código.';return}window.rgTrack&&rgTrack('agregar_producto',{tipo:r});save();$('aMsg').textContent=(r==='cadena'?'Agregado y comparado con tu zona.':'Agregado como producto propio.');$('aCod').value='';$('aNom').value='';$('aPre').value='';$('aCod').focus();all()});
 function parseLista(txt){let ok=0,cad=0,mal=0;
  txt.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const cells=l.split(/\t|;|\|/).map(x=>x.trim()).filter(Boolean);
   const parts=cells.length>1?cells:l.split(',').map(x=>x.trim()).filter(Boolean);
@@ -250,14 +279,14 @@ function parseLista(txt){let ok=0,cad=0,mal=0;
   if(/^(c[oó]digo|ean|producto|nombre)$/i.test((nom[0]||'')))return;
   const r=agregar(cod,nom.join(' '),pre);if(r==='cadena'){ok++;cad++}else if(r){ok++}else mal++});
  return {ok,cad,mal}}
-$('iGo').onclick=()=>{const r=parseLista($('iTxt').value);save();$('iMsg').textContent='Importados '+r.ok+' productos ('+r.cad+' comparables con las cadenas, '+(r.ok-r.cad)+' propios)'+(r.mal?'. '+r.mal+' filas sin datos se saltearon.':'.');$('iTxt').value='';all()};
+$('iGo').onclick=()=>{const r=parseLista($('iTxt').value);save();window.rgTrack&&rgTrack('importar_lista',{productos:r.ok});$('iMsg').textContent='Importados '+r.ok+' productos ('+r.cad+' comparables con las cadenas, '+(r.ok-r.cad)+' propios)'+(r.mal?'. '+r.mal+' filas sin datos se saltearon.':'.');$('iTxt').value='';all()};
 $('iFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('iTxt').value=rd.result;$('iMsg').textContent='Archivo cargado: revisá y tocá Importar.'};rd.readAsText(f)};
-$('bExp').onclick=()=>{const L=[['codigo','nombre','mi_precio','mas_barato_cerca','promedio_zona','tipo']];
+$('bExp').onclick=()=>{window.rgTrack&&rgTrack('exportar');const L=[['codigo','nombre','mi_precio','mas_barato_cerca','promedio_zona','tipo']];
  const p=[];Object.keys(st.mis).forEach(e=>p.push(rec(e).then(r=>{const s=stats(r);L.push([e,nm(e),st.mis[e]||'',s?Math.round(s.min.p):'',s?Math.round(s.avg):'','cadenas'])})));
  Promise.all(p).then(()=>{(st.propios||[]).forEach(o=>L.push([o.c||'',o.n,o.p||'','','','propio']));
   const csv='\ufeff'+L.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='mis-productos-radar.csv';document.body.appendChild(a);a.click();a.remove()})};
-$('bClr').onclick=()=>{if($('bClr').dataset.ok){st.mis={};st.propios=[];save();all();$('bClr').textContent='Borrar todo';delete $('bClr').dataset.ok}else{$('bClr').dataset.ok=1;$('bClr').textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{$('bClr').textContent='Borrar todo';delete $('bClr').dataset.ok},4000)}};
+$('bClr').onclick=()=>{if($('bClr').dataset.ok){st.mis={};st.propios=[];st.demo=false;save();all();$('bClr').textContent='Borrar todo';delete $('bClr').dataset.ok}else{$('bClr').dataset.ok=1;$('bClr').textContent='¿Seguro? Tocá de nuevo';setTimeout(()=>{$('bClr').textContent='Borrar todo';delete $('bClr').dataset.ok},4000)}};
 async function alerts(){const topNear=TOP.filter(c=>nearSet.has(c[1]));$('kBaja').textContent=topNear.filter(c=>c[3]<c[2]).length;
  let list=[];
  if(alertMode==='mis'){for(const e of Object.keys(st.mis)){const r=await rec(e);if(!r)continue;for(const [j,old] of Object.entries(r.c)){const jj=+j;if(nearSet.has(jj))list.push([e,jj,old,r.p.get(jj)])}}}
@@ -269,7 +298,7 @@ $('aMis').onclick=()=>{alertMode='mis';$('aMis').classList.add('on');$('aAll').c
 $('aAll').onclick=()=>{alertMode='all';$('aAll').classList.add('on');$('aMis').classList.remove('on');alerts()};
 $('q').addEventListener('input',search);
 function abrirEan(code){const c=String(code).replace(/\D/g,'').replace(/^0+/,'');if(!c)return false;
-  if(byEan[c]){sel=c;$('q').value=c;doSearch();detail();drawMap();$('scanMsg').textContent='Código '+c+' → '+nm(c);setTimeout(()=>$('q').select(),50);return true}
+  if(byEan[c]){window.rgTrack&&rgTrack('escanear',{encontrado:true});sel=c;$('q').value=c;doSearch();detail();drawMap();$('scanMsg').textContent='Código '+c+' → '+nm(c);setTimeout(()=>$('q').select(),50);return true}
   $('q').value=code;doSearch();$('scanMsg').textContent='Código '+c+' no encontrado en las cadenas de AMBA.';setTimeout(()=>$('q').select(),50);return false}
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=$('q').value.trim();if(soloDig(v)){e.preventDefault();abrirEan(v)}}});
 // lector de código de barras: funciona aunque el cursor no esté en el buscador (el lector "tipea" números rápido y aprieta Enter)
@@ -284,14 +313,24 @@ async function geocode(){const q=$('addr').value.trim();if(!q)return;const m=$('
  if(caba.test(q))urls.push(GEO+encodeURIComponent(dir)+'&provincia=02');else if(loc)urls.push(GEO+encodeURIComponent(dir)+'&provincia=06&departamento='+encodeURIComponent(loc),GEO+encodeURIComponent(dir)+'&provincia=06&localidad='+encodeURIComponent(loc));else urls.push(GEO+encodeURIComponent(dir)+'&provincia=02',GEO+encodeURIComponent(dir)+'&provincia=06');
  let f=[];try{for(const u of urls){const j=await (await fetch(u)).json();(j.direcciones||[]).forEach(d=>{if(d.ubicacion&&d.ubicacion.lat&&!f.some(x=>x.nomenclatura===d.nomenclatura))f.push(d)});if(f.length&&loc)break}}catch(e){m.textContent='No pude consultar el servicio de direcciones. Elegí un barrio o tocá el mapa.';return}
  f=f.filter(d=>d.ubicacion.lat>-35.3&&d.ubicacion.lat<-34.1&&d.ubicacion.lon>-59.3&&d.ubicacion.lon<-57.7);
- const pick=d=>{st.center=[d.ubicacion.lat,d.ubicacion.lon];st.addr=d.nomenclatura.replace(', Ciudad Autónoma de Buenos Aires',', CABA').replace(', Buenos Aires','');save();m.textContent='';all()};
+ const pick=d=>{window.rgTrack&&rgTrack('cambiar_direccion',{metodo:'direccion'});st.paso1=true;st.center=[d.ubicacion.lat,d.ubicacion.lon];st.addr=d.nomenclatura.replace(', Ciudad Autónoma de Buenos Aires',', CABA').replace(', Buenos Aires','');save();m.textContent='';all()};
  if(!f.length){m.textContent='No encontré esa dirección en AMBA. Escribila así: calle altura, localidad.';return}
  if(f.length===1){pick(f[0]);return}
  m.innerHTML='¿Cuál es? ';f.forEach(d=>{const c=document.createElement('span');c.className='chip';c.style.marginRight='6px';c.textContent=d.nomenclatura.replace(', Buenos Aires','').replace(', Ciudad Autónoma de Buenos Aires',', CABA');c.onclick=()=>pick(d);m.appendChild(c)})}
 const BARRIOS=[['Palermo',-34.588,-58.43],['Villa Crespo',-34.599,-58.44],['Caballito',-34.619,-58.442],['Almagro',-34.609,-58.421],['Belgrano',-34.562,-58.456],['Flores',-34.628,-58.463],['Microcentro',-34.6037,-58.3816],['Recoleta',-34.5875,-58.3974],['Mataderos',-34.659,-58.503],['Avellaneda',-34.6625,-58.365],['Lanús',-34.7,-58.392],['Quilmes',-34.7206,-58.2546],['San Isidro',-34.4708,-58.5276],['Morón',-34.6534,-58.6198],['Ramos Mejía',-34.644,-58.564]];
-BARRIOS.forEach(b=>{const c=document.createElement('span');c.className='chip';c.textContent=b[0];c.onclick=()=>{st.center=[b[1],b[2]];st.addr=b[0];save();$('geoMsg').textContent='';all()};$('barrios').appendChild(c)});
+BARRIOS.forEach(b=>{const c=document.createElement('span');c.className='chip';c.textContent=b[0];c.onclick=()=>{st.center=[b[1],b[2]];st.addr=b[0];st.paso1=true;save();$('geoMsg').textContent='';all();window.rgTrack&&rgTrack('cambiar_direccion',{metodo:'barrio',barrio:b[0]})};$('barrios').appendChild(c)});
 $('go').onclick=geocode;$('addr').addEventListener('keydown',e=>{if(e.key==='Enter')geocode()});
-function all(){computeNear();$('localAddr').textContent=st.addr;[...$('radios').children].forEach(c=>c.classList.toggle('on',+c.dataset.r===st.radius));$('kSuc').textContent=near.length;misTable();alerts();detail();doSearch();drawMap()}
+function welcome(){const w=$('welcome');const n=Object.keys(st.mis).length+(st.propios||[]).length;
+ w.hidden=!!st.onbOk;$('demoTxt').textContent=st.demo?'Estás viendo datos de ejemplo (comercio y precios propios de muestra).':'';
+ $('st1').classList.toggle('done',!!st.paso1);$('ok1').textContent=st.paso1?'✓ Ubicado: '+st.addr:'';
+ $('st2').classList.toggle('done',n>0);$('ok2').textContent=n?'✓ '+n+(n===1?' producto cargado':' productos cargados'):'';
+ if(document.activeElement!==$('wNom'))$('wNom').value=st.nombre||'';$('localName').textContent=st.nombre||'Mi comercio'}
+$('wNom').addEventListener('input',e=>{st.nombre=e.target.value.trim();save();$('localName').textContent=st.nombre||'Mi comercio'});
+$('wScan').onclick=()=>{$('q').focus();$('q').scrollIntoView({behavior:'smooth',block:'center'})};
+$('wImp').onclick=()=>{$('fImp').hidden=false;$('fAdd').hidden=true;$('fImp').scrollIntoView({behavior:'smooth',block:'center'})};
+$('wOk').onclick=()=>{st.onbOk=true;save();welcome();window.rgTrack&&rgTrack('onboarding_listo',{ubicado:!!st.paso1,productos:Object.keys(st.mis).length+(st.propios||[]).length})};
+$('wDemo').onclick=()=>{st=JSON.parse(JSON.stringify(DEF));st.propios=[];st.nombre='Almacén La Esquina (ejemplo)';st.paso1=true;st.onbOk=true;st.demo=true;save();all();window.rgTrack&&rgTrack('ver_ejemplo')};
+function all(){computeNear();welcome();$('localAddr').textContent=st.addr||'Cargá la dirección de tu local';[...$('radios').children].forEach(c=>c.classList.toggle('on',+c.dataset.r===st.radius));$('kSuc').textContent=near.length;misTable();alerts();detail();doSearch();drawMap()}
 (async()=>{try{[META,S,PIDX,TOP]=await Promise.all([getJSON('data/meta.json'),getJSON('data/sucursales.json'),getJSON('data/productos.json'),getJSON('data/cambios_top.json')]);
   NAMES=PIDX.map(p=>norm(p[0]+' '+p[1]));PIDX.forEach(p=>byEan[p[2]]=p);
   $('fecha').textContent=META.fecha;$('fAnt').textContent=META.fecha_ant||'día anterior';$('fHoy').textContent=META.fecha;
