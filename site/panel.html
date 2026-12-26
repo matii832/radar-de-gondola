@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Panel de un comercio suscripto a Radar de Góndola: busca productos de almacén y kiosco, ve el precio más barato, el promedio y el más caro en las sucursales de cadenas cercanas, sigue sus productos con semáforo de precio y recibe alertas de bajas y subas. Interfaz verde oscuro con acentos amarillos, mapa, tablas y tarjetas. Similar a un tablero de monitoreo de precios de la competencia.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="config.js"></script><script src="analytics.js"></script>
+<script src="firebase-config.js"></script><script type="module" src="auth.js"></script>
 <style>
 :root{color-scheme:light;--ink:#14211b;--green:#0f3d2e;--amber:#f2a900;--paper:#f6f4ee;--line:#e2ddd0;--red:#c2410c;--ok:#15803d;--muted:#5d6b63;--white:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -87,7 +88,8 @@ footer.pf a{color:var(--green)}
   <div class="logo"><i></i>Radar de Góndola</div>
   <div class="who"><b id="localName">Mi comercio</b> · <span id="localAddr">Villa Crespo, CABA</span></div>
   <span class="pill">Precios del <b id="fecha"></b></span>
-  <span class="pill am">Plan Comercio · prueba gratis</span>
+  <span class="pill am" id="planPill">Plan Comercio · prueba gratis</span>
+  <span class="rgUser" id="rgUser" hidden><span id="rgMail"></span><button type="button" id="rgOut">Salir</button></span>
 </div></header>
 
 <main>
@@ -194,7 +196,7 @@ const DEF={center:[-34.5990,-58.4400],addr:'Villa Crespo, CABA',radius:2,mis:{'7
 const NUEVO={center:[-34.6037,-58.3816],addr:'',radius:2,mis:{},propios:[],nombre:'',paso1:false,onbOk:false};
 let st=NUEVO;try{const s=JSON.parse(localStorage.getItem('rg_panel2')||'null');if(s&&s.center)st=s;else st=JSON.parse(JSON.stringify(NUEVO))}catch(e){st=JSON.parse(JSON.stringify(NUEVO))}
 if(st.propios===undefined)st.propios=[];
-const save=()=>{try{localStorage.setItem('rg_panel2',JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem('rg_panel2',JSON.stringify(st))}catch(e){}try{window.RG_AUTH&&RG_AUTH.activo&&RG_AUTH.saveState(st)}catch(e){}};
 let sel=null,map=null,layer=null,alertMode='mis',near=[],nearSet=new Map();
 function dist(a,b,c,d){const R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function eff(r,j){const p=r.p.get(j);if(!p)return null;const pr=r.pr[j];return pr?{p:pr[0],lista:p,promo:pr[1]}:{p:p,lista:p}}
@@ -335,6 +337,15 @@ function all(){computeNear();welcome();$('localAddr').textContent=st.addr||'Carg
   NAMES=PIDX.map(p=>norm(p[0]+' '+p[1]));PIDX.forEach(p=>byEan[p[2]]=p);
   $('fecha').textContent=META.fecha;$('fAnt').textContent=META.fecha_ant||'día anterior';$('fHoy').textContent=META.fecha;
   $('loadMsg').textContent=META.stats.productos.toLocaleString('es-AR')+' productos y '+META.stats.suc_amba.toLocaleString('es-AR')+' sucursales de AMBA.';
+  await new Promise(r=>{if(window.RG_AUTH)r();else{window.addEventListener('rg-auth-loaded',r,{once:true});setTimeout(r,8000)}});
+  const sesion=window.RG_AUTH?await RG_AUTH.ready:null;
+  if(sesion){
+    const est=sesion.perfil&&sesion.perfil.estado;
+    if(est&&est.center){st=est;try{localStorage.setItem('rg_panel2',JSON.stringify(st))}catch(e){}}
+    else if(!st.nombre&&sesion.perfil&&sesion.perfil.comercio){st.nombre=sesion.perfil.comercio;save()}
+    $('planPill').textContent=sesion.pago?'Plan Comercio':'Prueba gratis · '+(sesion.quedan===1?'queda 1 día':'quedan '+sesion.quedan+' días');
+    $('rgMail').textContent=sesion.email;$('rgUser').hidden=false;$('rgOut').onclick=()=>RG_AUTH.logout();
+  }
   all()}catch(e){$('loadMsg').textContent='No se pudieron cargar los datos ('+e.message+').'}})();
 }
 </script>

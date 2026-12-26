@@ -27,6 +27,11 @@
       if (C.metaPixel && window.fbq) fbq('trackCustom', ev, params || {});
     } catch (e) {}
   };
+  window.rgSetUser = function (uid, props) {
+    try {
+      if (C.ga4) { gtag('config', C.ga4, { user_id: uid, anonymize_ip: true }); gtag('set', 'user_properties', props || {}); }
+    } catch (e) {}
+  };
   // aviso breve de medición (una sola vez por navegador)
   document.addEventListener('DOMContentLoaded', function () {
     if (!C.ga4 && !C.metaPixel) return;
