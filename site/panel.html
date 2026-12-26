@@ -164,13 +164,22 @@ function search(){clearTimeout(qTimer);qTimer=setTimeout(doSearch,150)}
 async function doSearch(){const q=norm($('q').value.trim());const box=$('res');if(q.length<2){box.innerHTML='';return}
  const terms=q.split(/\s+/);const hits=[];for(let i=0;i<PIDX.length&&hits.length<40;i++){if(terms.every(w=>NAMES[i].includes(w)))hits.push(PIDX[i][2])}
  if(!hits.length){box.innerHTML='<div class="muted">No encontré productos con esas palabras en las cadenas de AMBA. Probá con menos palabras o la marca.</div>';return}
- box.innerHTML=hits.map(e=>'<div data-e="'+e+'"'+(e===sel?' class="on"':'')+'><span>'+esc(nm(e))+'</span><span class="muted" data-pe="'+e+'">…</span></div>').join('');
- box.querySelectorAll('[data-e]').forEach(el=>el.onclick=()=>{sel=el.dataset.e;detail();drawMap();box.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x.dataset.e===sel))});
- for(const e of hits){const r=await rec(e);const s=stats(r);const el=box.querySelector('[data-pe="'+e+'"]');if(el)el.textContent=s?'desde '+fmt(s.min.p):'sin datos cerca'}}
+ box.innerHTML='<div class="muted">Buscando precios…</div>';
+ const rows=[];for(const e of hits){const r=await rec(e);rows.push({e,r,s:stats(r)})}
+ if(norm($('q').value.trim())!==q)return;
+ const cerca=rows.filter(x=>x.s),lejos=rows.filter(x=>!x.s);
+ const lejosTxt=x=>{if(!x.r)return 'sin datos';let best=null;x.r.p.forEach((p,j)=>{const d=dist(st.center[0],st.center[1],S[j][3],S[j][4]);if(!best||d<best.d)best={d,j}});return best?'más cerca: '+S[best.j][0]+' a '+best.d.toFixed(1)+' km':'sin datos'};
+ let h=cerca.map(x=>'<div data-e="'+x.e+'"'+(x.e===sel?' class="on"':'')+'><span>'+esc(nm(x.e))+'</span><span class="muted">desde '+fmt(x.s.min.p)+'</span></div>').join('');
+ if(lejos.length)h+='<div class="muted" style="cursor:default;background:var(--paper)">No se venden en tu radio de '+st.radius+' km:</div>'+lejos.map(x=>'<div data-e="'+x.e+'"'+(x.e===sel?' class="on"':'')+' style="opacity:.75"><span>'+esc(nm(x.e))+'</span><span class="muted">'+esc(lejosTxt(x))+'</span></div>').join('');
+ box.innerHTML=h;
+ box.querySelectorAll('[data-e]').forEach(el=>el.onclick=()=>{sel=el.dataset.e;detail();drawMap();box.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x.dataset.e===sel))})}
 async function detail(){const el=$('det');if(!sel){el.innerHTML='<p class="muted">Escribí un producto para ver el precio en las sucursales de tu zona.</p>';return}
  const e=sel,r=await rec(e),s=stats(r),fol=st.mis[e]!=null,info=byEan[e]||[e,'',e];
  let h='<h3>'+esc(info[0])+'</h3><div class="muted">Código de barras '+esc(e)+(info[1]?' · '+esc(info[1]):'')+'</div>';
- if(!s){el.innerHTML=h+'<p class="muted">Ninguna sucursal de tu radio informa este producto. Probá con 3 km.</p>';return}
+ if(!s){const all=[];if(r)r.p.forEach((p,j)=>{const pr=r.pr[j];all.push({j,p:pr?pr[0]:p,promo:pr?pr[1]:null,d:dist(st.center[0],st.center[1],S[j][3],S[j][4])})});all.sort((a,b)=>a.d-b.d);
+  if(!all.length){el.innerHTML=h+'<p class="muted">Hoy ninguna sucursal de AMBA informa este producto.</p>';return}
+  const ch=[...new Set(all.map(x=>S[x.j][0]))].join(', ');
+  el.innerHTML=h+'<p class="muted">No se vende en tu radio de '+st.radius+' km. En AMBA lo tienen '+all.length+' sucursales ('+esc(ch)+'). Las más cercanas:</p><div class="list"><table><thead><tr><th>Sucursal</th><th>Distancia</th><th>Precio</th></tr></thead><tbody>'+all.slice(0,10).map(x=>'<tr><td><b>'+esc(S[x.j][0])+'</b><br><span class="muted">'+esc(S[x.j][1])+(S[x.j][2]?' · '+esc(S[x.j][2]):'')+'</span></td><td class="n">'+x.d.toFixed(1)+' km</td><td class="n"><b>'+fmt(x.p)+'</b>'+(x.promo?'<br><span class="promo">'+esc(x.promo)+'</span>':'')+'</td></tr>').join('')+'</tbody></table></div>';return}
  h+='<div class="trio"><div><span class="muted">Más barato</span><b style="color:var(--ok)">'+fmt(s.min.p)+'</b><span class="muted">'+esc(S[s.min.j][0])+'</span></div><div><span class="muted">Promedio ('+s.v.length+' suc.)</span><b>'+fmt(s.avg)+'</b></div><div><span class="muted">Más caro</span><b style="color:var(--red)">'+fmt(s.max.p)+'</b><span class="muted">'+esc(S[s.max.j][0])+'</span></div></div>';
  h+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><span class="muted">Mi precio</span><input type="text" id="myP" inputmode="numeric" value="'+(fol&&st.mis[e]?st.mis[e]:'')+'" style="width:120px"><button class="btn '+(fol?'ghost':'sec')+'" id="fol">'+(fol?'Dejar de seguir':'Seguir este producto')+'</button></div>';
  h+='<div class="list"><table><thead><tr><th>Sucursal</th><th>Distancia</th><th>Precio</th></tr></thead><tbody>'+s.v.map(x=>'<tr><td><b>'+esc(S[x.j][0])+'</b><br><span class="muted">'+esc(S[x.j][1])+(S[x.j][2]?' · '+esc(S[x.j][2]):'')+'</span></td><td class="n">'+x.d.toFixed(1)+' km</td><td class="n"><b>'+fmt(x.p)+'</b>'+(x.promo?'<br><span class="promo">'+esc(x.promo)+'</span><br><span class="muted">lista '+fmt(x.lista)+'</span>':'')+'</td></tr>').join('')+'</tbody></table></div>';
