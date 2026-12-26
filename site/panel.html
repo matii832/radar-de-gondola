@@ -96,7 +96,8 @@ td input{width:92px;padding:6px 8px;border:1px solid #cfc8b8;border-radius:8px;t
   <div class="grid">
     <section class="box">
       <h2>Buscar un producto</h2>
-      <input type="search" id="q" placeholder="Buscá entre todos los productos: melba, tapa empanada, yerba…" autocomplete="off">
+      <input type="search" id="q" placeholder="Escribí el producto o escaneá el código de barras" autocomplete="off" inputmode="search">
+      <div class="muted" id="scanMsg" style="margin-top:6px">Con lector de códigos: escaneá el producto y se abre solo. También podés tipear el código EAN.</div>
       <div class="res" id="res"></div>
       <div class="det" id="det"><p class="muted">Escribí un producto para ver el precio en las sucursales de tu zona.</p></div>
     </section>
@@ -161,8 +162,12 @@ async function drawMap(){initMap();if(!map)return;layer.clearLayers();
  $('mapT').textContent=s?'Dónde está más barato':'Tu zona';$('mapNote').textContent=s?'Verde: más barato · Amarillo: intermedio · Rojo: más caro. Tocá el mapa para mover tu local.':'Tocá el mapa para mover tu local. Puntos: sucursales de cadenas.'}
 let qTimer=null;
 function search(){clearTimeout(qTimer);qTimer=setTimeout(doSearch,150)}
+const soloDig=s=>/^\d{4,14}$/.test(s);
 async function doSearch(){const q=norm($('q').value.trim());const box=$('res');if(q.length<2){box.innerHTML='';return}
- const terms=q.split(/\s+/);const hits=[];for(let i=0;i<PIDX.length&&hits.length<40;i++){if(terms.every(w=>NAMES[i].includes(w)))hits.push(PIDX[i][2])}
+ let hits=[];
+ if(soloDig(q)){const c=q.replace(/^0+/,'');if(byEan[c])hits=[c];else{for(let i=0;i<PIDX.length&&hits.length<40;i++){if(PIDX[i][2].startsWith(c)||PIDX[i][2].endsWith(c))hits.push(PIDX[i][2])}}
+   if(!hits.length){box.innerHTML='<div class="muted">El código '+esc(q)+' no aparece hoy en ninguna sucursal de cadenas de AMBA.</div>';return}}
+ else{const terms=q.split(/\s+/);for(let i=0;i<PIDX.length&&hits.length<40;i++){if(terms.every(w=>NAMES[i].includes(w)))hits.push(PIDX[i][2])}}
  if(!hits.length){box.innerHTML='<div class="muted">No encontré productos con esas palabras en las cadenas de AMBA. Probá con menos palabras o la marca.</div>';return}
  box.innerHTML='<div class="muted">Buscando precios…</div>';
  const rows=[];for(const e of hits){const r=await rec(e);rows.push({e,r,s:stats(r)})}
@@ -207,6 +212,16 @@ async function alerts(){const topNear=TOP.filter(c=>nearSet.has(c[1]));$('kBaja'
 $('aMis').onclick=()=>{alertMode='mis';$('aMis').classList.add('on');$('aAll').classList.remove('on');alerts()};
 $('aAll').onclick=()=>{alertMode='all';$('aAll').classList.add('on');$('aMis').classList.remove('on');alerts()};
 $('q').addEventListener('input',search);
+function abrirEan(code){const c=String(code).replace(/\D/g,'').replace(/^0+/,'');if(!c)return false;
+  if(byEan[c]){sel=c;$('q').value=c;doSearch();detail();drawMap();$('scanMsg').textContent='Código '+c+' → '+nm(c);setTimeout(()=>$('q').select(),50);return true}
+  $('q').value=code;doSearch();$('scanMsg').textContent='Código '+c+' no encontrado en las cadenas de AMBA.';setTimeout(()=>$('q').select(),50);return false}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=$('q').value.trim();if(soloDig(v)){e.preventDefault();abrirEan(v)}}});
+// lector de código de barras: funciona aunque el cursor no esté en el buscador (el lector "tipea" números rápido y aprieta Enter)
+let scanBuf='',scanT=0;
+document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;const now=Date.now();
+  if(now-scanT>80)scanBuf='';scanT=now;
+  if(/^\d$/.test(e.key)){scanBuf+=e.key;return}
+  if(e.key==='Enter'&&scanBuf.length>=7){e.preventDefault();abrirEan(scanBuf);scanBuf='';$('q').scrollIntoView({behavior:'smooth',block:'center'})}});
 const GEO='https://apis.datos.gob.ar/georef/api/direcciones?max=5&campos=completo&direccion=';
 async function geocode(){const q=$('addr').value.trim();if(!q)return;const m=$('geoMsg');m.textContent='Buscando…';
  const parts=q.split(',').map(x=>x.trim()).filter(Boolean),dir=parts[0],loc=parts[1]||'';const caba=/caba|capital|ciudad aut/i;const urls=[];
