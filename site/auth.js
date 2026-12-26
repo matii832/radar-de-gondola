@@ -21,7 +21,7 @@ function css() {
 #rgGate .err{color:#c2410c;font-size:14px;min-height:20px;margin-top:6px}#rgGate a{color:#0f3d2e}
 #rgGate .logo{font-weight:800;color:#0f3d2e;display:flex;gap:8px;align-items:center;margin-bottom:10px}
 #rgGate .logo i{width:18px;height:18px;border-radius:50%;border:3px solid #f2a900;display:inline-block}
-.rgUser{display:flex;gap:8px;align-items:center;font-size:13px}.rgUser button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:5px 10px;cursor:pointer;font:inherit}`;
+.rgUser{display:flex;gap:8px;align-items:center;font-size:13px}.rgUser[hidden]{display:none}.rgUser button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:5px 10px;cursor:pointer;font:inherit}`;
   document.head.appendChild(s);
 }
 
