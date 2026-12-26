@@ -14,9 +14,18 @@ ESPEJO = 'https://raw.githubusercontent.com/catdevnull/sepa-precios-metadata/mai
 UA = {'User-Agent': 'radar-de-gondola/1.0 (+https://github.com/matii832/radar-de-gondola)'}
 
 
-def get(url, timeout=120):
-    req = urllib.request.Request(url, headers=UA)
-    return urllib.request.urlopen(req, timeout=timeout)
+def get(url, timeout=120, intentos=6):
+    import time
+    for i in range(intentos):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            return urllib.request.urlopen(req, timeout=timeout)
+        except Exception as e:
+            if i == intentos - 1:
+                raise
+            espera = 20 * (i + 1)
+            print(f'  reintento {i + 1} en {espera}s ({e})', flush=True)
+            time.sleep(espera)
 
 
 def bajar(url, destino):
@@ -59,7 +68,7 @@ def extraer_tar_zst(path, carpeta):
 
 
 def desde_oficial(dest):
-    with get(OFICIAL) as r:
+    with get(OFICIAL, timeout=60, intentos=2) as r:
         pkg = json.load(r)['result']
     dias = []
     for res in pkg['resources']:
