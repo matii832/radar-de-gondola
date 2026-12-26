@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de Góndola · Precios de la competencia para almacenes y kioscos</title>
+<meta name="description" content="Precios de las sucursales de cadenas cerca de tu almacén, mini súper o kiosco de AMBA, actualizados todos los días.">
+<style>:root{color-scheme:light}</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#14211b;--green:#0f3d2e;--green2:#17543f;--amber:#f2a900;--paper:#f6f4ee;--line:#e2ddd0;--red:#c2410c;--ok:#15803d;--muted:#5d6b63}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{background:var(--green);color:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:20px;display:flex;align-items:center;gap:8px}
+.logo i{display:inline-block;width:22px;height:22px;border-radius:50%;border:3px solid var(--amber);position:relative}
+.logo i:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:var(--amber);border-radius:50%}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:12px 18px;text-decoration:none}
+.btn-amber{background:var(--amber);color:#1b1400}
+.btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4)}
+.hero{background:var(--green);color:#fff;padding:56px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.eyebrow{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--amber);font-weight:700}
+h1{font-size:44px;line-height:1.08;margin:12px 0 16px;letter-spacing:-.02em}
+.hero p.lead{font-size:19px;color:#d9e6df;max-width:560px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.stat-card{background:#fff;color:var(--ink);border-radius:16px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.stat-card h3{margin:0 0 4px;font-size:15px;color:var(--muted);font-weight:600}
+.big{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.mini-row{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.mini-row b{font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.tag.red{background:#fde8dd;color:var(--red)}.tag.green{background:#dcf3e3;color:var(--ok)}
+section{padding:64px 0}
+h2{font-size:32px;letter-spacing:-.02em;margin:0 0 10px}
+.sub{color:var(--muted);font-size:17px;max-width:720px;margin:0 0 28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h4{margin:6px 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted)}
+.num{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800}
+.proof{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.proof .grid3 .card{background:var(--paper)}
+.k{font-size:34px;font-weight:800;color:var(--green)}
+/* demo */
+#demo{background:#fff;border-top:1px solid var(--line)}
+.demo-box{display:grid;grid-template-columns:340px 1fr;gap:18px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper)}
+label{font-weight:700;font-size:14px;display:block;margin:10px 0 6px}
+input[type=text],select{width:100%;padding:11px 12px;border:1px solid #cfc8b8;border-radius:10px;font:inherit;background:#fff}
+.row{display:flex;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid #cfc8b8;background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+#map{height:300px;border-radius:14px;border:1px solid var(--line);background:#e9efe9}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .v{font-size:26px;font-weight:800}
+.kpi .l{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:2px solid var(--line);padding:8px 6px;position:sticky;top:0;background:#fff}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{width:96px;padding:6px 8px;border:1px solid #cfc8b8;border-radius:8px;text-align:right;font:inherit}
+.tbl{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.where{font-size:12px;color:var(--muted)}
+.promo{font-size:11px;color:#8a5a00;background:#fff4d6;border-radius:6px;padding:1px 6px;display:inline-block;margin-top:2px}
+.state{font-weight:700;font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+.suclist{max-height:220px;overflow:auto;font-size:13px;margin-top:8px;border-top:1px solid var(--line)}
+.suclist div{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.plan{background:var(--green);color:#fff;border-radius:18px;padding:28px}
+.plan .big{color:var(--amber)}
+.plan ul{padding-left:18px;margin:12px 0 20px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}
+footer{background:var(--ink);color:#b9c4bd;padding:28px 0;font-size:13px}
+.warn{background:#fff4d6;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+@media(max-width:900px){.hero .wrap,.demo-box,.price{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}h1{font-size:34px}.big{font-size:30px}.kpis{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo"><i></i>Radar de Góndola</div>
+  <a class="btn btn-amber" href="panel.html">Abrir el panel</a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">Para almacenes, mini súper y kioscos de AMBA</div>
+    <h1>Sabé a cuánto vende el súper de tu cuadra, todos los días.</h1>
+    <p class="lead">Cargás tu dirección y tu lista de productos. Te mostramos los precios de las sucursales de cadenas a 1, 2 o 3 km de tu local, y dónde estás caro o barato.</p>
+    <div class="cta">
+      <a class="btn btn-amber" href="#demo">Ver mi zona ahora</a>
+      <a class="btn btn-ghost" href="#como">Cómo funciona</a>
+    </div>
+    <p class="note" style="color:#a9c2b6;margin-top:14px">Precios oficiales del Sistema Electrónico de Publicidad de Precios Argentinos (SEPA), por sucursal.</p>
+  </div>
+  <div class="stat-card" id="heroCard">
+    <h3 id="heroT">Cargando precios del día…</h3>
+    <div class="big" id="heroRange">—</div>
+    <div class="note" id="heroNote">Diferencia entre la sucursal más barata y la más cara</div>
+    <div id="heroRows"></div>
+  </div>
+</div></section>
+
+<section class="proof"><div class="wrap">
+  <h2>El mismo producto no cuesta lo mismo en todas las sucursales</h2>
+  <p class="sub">Lo medimos con los datos del <b id="fechaA"></b>: misma cadena, mismo producto, distintas sucursales de CABA.</p>
+  <div class="grid3">
+    <div class="card"><div class="k" id="sE1"></div><h4 id="sE0"></h4><p id="sE2"></p></div>
+    <div class="card"><div class="k" id="sD1"></div><h4 id="sD0"></h4><p id="sD2"></p></div>
+    <div class="card"><div class="k" id="sA1"></div><h4>sucursales en AMBA</h4><p id="sA2"></p></div>
+  </div>
+</div></section>
+
+<section id="como"><div class="wrap">
+  <h2>Cómo funciona</h2>
+  <p class="sub">Sin instalar nada. Desde la compu del mostrador o el celular.</p>
+  <div class="grid3">
+    <div class="card"><div class="num">1</div><h4>Cargá tu dirección</h4><p>Elegí el radio: 1, 2 o 3 km. Vemos qué sucursales de cadenas tenés alrededor.</p></div>
+    <div class="card"><div class="num">2</div><h4>Poné tus precios</h4><p>De los productos que más vendés. Lo hacés una vez y lo actualizás cuando cambiás precios.</p></div>
+    <div class="card"><div class="num">3</div><h4>Mirá el semáforo</h4><p>Rojo: estás más caro que el promedio de tu zona. Verde: estás bien. Te avisamos cuando una cadena baja un precio.</p></div>
+  </div>
+</div></section>
+
+<section id="demo"><div class="wrap">
+  <h2>Probalo con tu zona</h2>
+  <p class="sub">32 productos de almacén y kiosco con precios del <b id="fechaB"></b>. En el <a href="panel.html">panel completo</a> buscás cualquiera de los más de 60.000 productos.</p>
+  <div class="demo-box">
+    <div class="panel">
+      <label for="addr">Dirección de tu local</label>
+      <div class="row"><input type="text" id="addr" placeholder="Ej: Yrigoyen 4500, Lanús"><button class="btn btn-amber" id="go" style="padding:10px 14px">Buscar</button></div>
+      <div class="note" id="geoMsg" style="margin-top:6px">Escribí calle, altura y localidad. También podés tocar el mapa o elegir un barrio:</div>
+      <div class="chips" id="barrios"></div>
+      <label>Radio</label>
+      <div class="chips" id="radios"></div>
+      <div id="suc"></div>
+      <div class="warn">Demo. Precios de lista y promos informados por las cadenas al SEPA. No incluye descuentos bancarios. Coto no informa al SEPA.</div>
+    </div>
+    <div>
+      <div id="map"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="kSuc">—</div><div class="l">sucursales cerca</div></div>
+        <div class="kpi"><div class="v" id="kCaro" style="color:var(--red)">—</div><div class="l">productos donde estás caro</div></div>
+        <div class="kpi"><div class="v" id="kOk" style="color:var(--ok)">—</div><div class="l">productos en precio</div></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Producto</th><th>Tu precio</th><th>Más barato cerca</th><th>Promedio zona</th><th>Más caro</th><th>Estado</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table></div>
+      <p class="note">Cargá tu precio en cada fila para ver el semáforo. Si lo dejás vacío, mostramos solo la zona.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap price">
+  <div>
+    <h2>Un precio simple</h2>
+    <p class="sub">Si una sola decisión de precio te hace vender un poco más o perder menos margen, se paga solo.</p>
+    <p class="note">Precio de lanzamiento a validar con los primeros comercios.</p>
+  </div>
+  <div class="plan">
+    <div class="eyebrow">Plan Comercio</div>
+    <div class="big">$9.900<span style="font-size:18px;color:#fff">/mes</span></div>
+    <ul>
+      <li>Precios diarios de las cadenas de tu zona</li>
+      <li>Hasta 200 productos tuyos con semáforo</li>
+      <li>Alerta por WhatsApp cuando una cadena baja un precio</li>
+      <li>7 días gratis, sin tarjeta</li>
+    </ul>
+    <a class="btn btn-amber" id="wa" href="panel.html">Probar el panel gratis</a>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿De dónde salen los precios?</summary><p>Del SEPA (Precios Claros), donde las cadenas grandes informan por ley todos los días el precio de cada producto en cada sucursal. Es información pública con licencia abierta.</p></details>
+  <details><summary>¿Qué cadenas aparecen?</summary><p>En AMBA: DIA, Carrefour (Express, Market, Maxi e Hiper), Disco, Jumbo, Vea, ChangoMás, Farmacity y otras. Coto hoy no informa al SEPA.</p></details>
+  <details><summary>¿Sirve para kioscos?</summary><p>Sí, para bebidas, golosinas, snacks y limpieza que también vende el súper. Estamos sumando precios de mayoristas para comparar dónde reponer más barato.</p></details>
+  <details><summary>¿Los precios incluyen promociones?</summary><p>Incluyen las promos que la cadena informa (por ejemplo 2x1 o 2da al 50%). No incluyen descuentos con tarjetas o billeteras.</p></details>
+  <details><summary>¿Tengo que instalar algo?</summary><p>No. Es una página web. Entrás desde el navegador de la compu o del celular.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  Radar de Góndola · Datos: SEPA – Subsecretaría de Defensa del Consumidor y Lealtad Comercial (CC BY 4.0). Direcciones: Servicio Georef – argentina.gob.ar/georef. Mapa: Instituto Geográfico Nacional (Argenmap).
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getJSON=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+const BASKET=["7790895000997", "7790895000232", "7790895001000", "7791813828365", "7790895640483", "7790895640018", "7790895647017", "7791337007253", "7790742335609", "7798338290035", "7793940054006", "7790742625304", "7790387013610", "7790387015324", "7791120031557", "7790070336149", "7790580146115", "7622201735906", "7790040143777", "7790310985458", "7790310985649", "7622202328947", "80052760", "7790580199913", "7790580056001", "7790580346515", "7791290792838", "7790990003022", "7791130683753", "7793253003791", "7794000006188", "7790387800142"];
+const cache={},shardP={};
+async function rec(ean){if(cache[ean]!==undefined)return cache[ean];const sh=String(Math.floor(Number(ean)/10)%1000).padStart(3,'0');
+  if(!shardP[sh])shardP[sh]=getJSON('data/p/'+sh+'.json').catch(()=>({}));const d=await shardP[sh];const r=d[ean];if(!r){cache[ean]=null;return null}
+  let j=0;const m=new Map();r.s.forEach((x,k)=>{j+=x;m.set(j,r.v[k])});cache[ean]={p:m,pr:r.pr||{}};return cache[ean]}
+const BARRIOS=[["Palermo",-34.5880,-58.4300],["Villa Crespo",-34.5990,-58.4400],["Caballito",-34.6190,-58.4420],["Almagro",-34.6090,-58.4210],["Belgrano",-34.5620,-58.4560],["Flores",-34.6280,-58.4630],["Microcentro",-34.6037,-58.3816],["Recoleta",-34.5875,-58.3974],["Avellaneda",-34.6625,-58.3650],["Lanús",-34.7000,-58.3920],["Quilmes",-34.7206,-58.2546],["San Isidro",-34.4708,-58.5276],["Morón",-34.6534,-58.6198],["Ramos Mejía",-34.6440,-58.5640]];
+let S=[],NAMES={},center=[BARRIOS[1][1],BARRIOS[1][2]],radius=2,map=null,layer=null,mine={};
+try{mine=JSON.parse(localStorage.getItem('rg_landing')||'{}')}catch(e){}
+function dist(a,b,c,d){const R=6371,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const bEl=$('barrios');
+BARRIOS.forEach((b,i)=>{const c=document.createElement('span');c.className='chip'+(i==1?' on':'');c.textContent=b[0];c.onclick=()=>{[...bEl.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');center=[b[1],b[2]];$('geoMsg').textContent='Zona: '+b[0];render()};bEl.appendChild(c)});
+const rEl=$('radios');
+[1,2,3].forEach(r=>{const c=document.createElement('span');c.className='chip'+(r==radius?' on':'');c.textContent=r+' km';c.onclick=()=>{[...rEl.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');radius=r;render()};rEl.appendChild(c)});
+const GEO='https://apis.datos.gob.ar/georef/api/direcciones?max=5&campos=completo&direccion=';
+function setCenter(lat,lon,txt){center=[lat,lon];$('geoMsg').textContent=txt;[...bEl.children].forEach(x=>x.classList.remove('on'));render()}
+async function geocode(){const q=$('addr').value.trim();if(!q)return;const m=$('geoMsg');m.textContent='Buscando…';
+  const parts=q.split(',').map(x=>x.trim()).filter(Boolean),dir=parts[0],loc=parts[1]||'';const caba=/caba|capital|ciudad aut/i;const urls=[];
+  if(caba.test(q))urls.push(GEO+encodeURIComponent(dir)+'&provincia=02');else if(loc)urls.push(GEO+encodeURIComponent(dir)+'&provincia=06&departamento='+encodeURIComponent(loc),GEO+encodeURIComponent(dir)+'&provincia=06&localidad='+encodeURIComponent(loc));else urls.push(GEO+encodeURIComponent(dir)+'&provincia=02',GEO+encodeURIComponent(dir)+'&provincia=06');
+  let f=[];try{for(const u of urls){const j=await (await fetch(u)).json();(j.direcciones||[]).forEach(d=>{if(d.ubicacion&&d.ubicacion.lat&&!f.some(x=>x.nomenclatura===d.nomenclatura))f.push(d)});if(f.length&&loc)break}}catch(err){m.textContent='No pude consultar el servicio de direcciones. Elegí un barrio o tocá el mapa.';return}
+  f=f.filter(d=>d.ubicacion.lat>-35.3&&d.ubicacion.lat<-34.1&&d.ubicacion.lon>-59.3&&d.ubicacion.lon<-57.7);
+  if(!f.length){m.textContent='No encontré esa dirección en AMBA. Escribila así: calle altura, localidad (ej: Yrigoyen 4500, Lanús).';return}
+  if(f.length===1){setCenter(f[0].ubicacion.lat,f[0].ubicacion.lon,'Tu local: '+f[0].nomenclatura);return}
+  m.innerHTML='¿Cuál es?';const box=document.createElement('div');box.className='chips';f.forEach(d=>{const c=document.createElement('span');c.className='chip';c.textContent=d.nomenclatura.replace(', Buenos Aires','').replace(', Ciudad Autónoma de Buenos Aires',', CABA');c.onclick=()=>setCenter(d.ubicacion.lat,d.ubicacion.lon,'Tu local: '+d.nomenclatura);box.appendChild(c)});m.appendChild(box)}
+$('go').onclick=geocode;$('addr').addEventListener('keydown',e=>{if(e.key==='Enter')geocode()});
+function initMap(){if(map||typeof L==='undefined')return;try{map=L.map('map',{scrollWheelZoom:false}).setView(center,14);
+  let tl=L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{-y}.png',{maxZoom:18,attribution:'Mapa: IGN Argentina (Argenmap)'}).addTo(map);let te=0;tl.on('tileerror',()=>{if(++te===4){map.removeLayer(tl);L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap © CARTO'}).addTo(map)}});
+  layer=L.layerGroup().addTo(map);map.on('click',ev=>setCenter(ev.latlng.lat,ev.latlng.lng,'Ubicación elegida en el mapa'))}catch(e){map=null}}
+async function render(){initMap();
+  const near=[];S.forEach((s,i)=>{const d=dist(center[0],center[1],s[3],s[4]);if(d<=radius)near.push([i,d])});near.sort((a,b)=>a[1]-b[1]);
+  $('kSuc').textContent=near.length;
+  if(map){layer.clearLayers();const circ=L.circle(center,{radius:radius*1000,color:'#0f3d2e',weight:1,fillOpacity:.06}).addTo(layer);L.circleMarker(center,{radius:8,color:'#0f3d2e',fillColor:'#f2a900',fillOpacity:1}).addTo(layer).bindTooltip('Tu local');near.forEach(([i,d])=>{const s=S[i];L.circleMarker([s[3],s[4]],{radius:5,color:'#c2410c',weight:1,fillOpacity:.8}).addTo(layer).bindTooltip(s[0]+' · '+s[1]+' ('+d.toFixed(1)+' km)')});map.invalidateSize();map.fitBounds(circ.getBounds(),{padding:[10,10]})}
+  $('suc').innerHTML='<label>Sucursales en el radio</label><div class="suclist">'+(near.length?near.slice(0,60).map(([i,d])=>'<div><span><b>'+esc(S[i][0])+'</b><br><span class="where">'+esc(S[i][1])+(S[i][2]?' · '+esc(S[i][2]):'')+'</span></span><span class="where">'+d.toFixed(1)+' km</span></div>').join(''):'<div>No hay sucursales de cadenas en este radio. Probá con 3 km.</div>')+'</div>';
+  let caro=0,ok=0;const rows=[];
+  for(const e of BASKET){const r=await rec(e);const name=NAMES[e]||e;const vals=[];
+    if(r)near.forEach(([i])=>{const p=r.p.get(i);if(p){const pr=r.pr[i];vals.push([pr?pr[0]:p,i,pr])}});
+    if(!vals.length){rows.push('<tr><td>'+esc(name)+'</td><td><input data-p="'+e+'" value="'+(mine[e]||'')+'" inputmode="numeric"></td><td colspan="4" class="where">Sin datos en tu zona</td></tr>');continue}
+    vals.sort((a,b)=>a[0]-b[0]);const lo=vals[0],hi=vals[vals.length-1],avg=vals.reduce((s,v)=>s+v[0],0)/vals.length;
+    const my=parseFloat(String(mine[e]||'').replace(/\./g,'').replace(',','.'));let stt='';
+    if(my>0){if(my>avg*1.05){caro++;stt='<span class="tag red">Caro +'+Math.round((my/avg-1)*100)+'%</span>'}else{ok++;stt='<span class="tag green">'+(my<lo[0]?'Muy barato':'En precio')+'</span>'}}
+    rows.push('<tr><td>'+esc(name)+'</td><td><input data-p="'+e+'" value="'+(mine[e]||'')+'" placeholder="$" inputmode="numeric"></td><td class="n"><b>'+fmt(lo[0])+'</b><br><span class="where">'+esc(S[lo[1]][0])+'</span>'+(lo[2]?'<br><span class="promo">'+esc(lo[2][1])+'</span>':'')+'</td><td class="n">'+fmt(avg)+'</td><td class="n">'+fmt(hi[0])+'<br><span class="where">'+esc(S[hi[1]][0])+'</span></td><td>'+stt+'</td></tr>')}
+  $('tb').innerHTML=rows.join('');
+  $('kCaro').textContent=Object.keys(mine).length?caro:'—';$('kOk').textContent=Object.keys(mine).length?ok:'—';
+  document.querySelectorAll('#tb input').forEach(inp=>inp.addEventListener('change',ev=>{const v=ev.target.value.trim();if(v)mine[ev.target.dataset.p]=v;else delete mine[ev.target.dataset.p];try{localStorage.setItem('rg_landing',JSON.stringify(mine))}catch(err){}render()}))}
+(async()=>{try{const [meta,suc,prod]=await Promise.all([getJSON('data/meta.json'),getJSON('data/sucursales.json'),getJSON('data/productos.json')]);S=suc;
+  const set=(i,v)=>{const el=$(i);if(el)el.textContent=v};const n1=x=>x.toLocaleString('es-AR',{maximumFractionDigits:1});
+  set('fechaA',meta.fecha);set('fechaB',meta.fecha);const st=meta.stats,E=st.express,D=st.dia;
+  if(E){set('sE1',Math.round(E.pct)+'%');set('sE0','Carrefour Express');set('sE2','de los productos tiene precios distintos según la sucursal. Diferencia típica: '+n1(E.dif)+'%.')}
+  if(D){set('sD1',Math.round(D.pct)+'%');set('sD0','DIA');set('sD2','de los productos cambia de precio entre sucursales.'+(st.dia_promo?' Además, '+Math.round(st.dia_promo)+'% de sus precios tiene promo.':''))}
+  set('sA1',st.suc_amba.toLocaleString('es-AR'));set('sA2','con precios informados todos los días: '+st.suc_caba.toLocaleString('es-AR')+' en CABA y '+st.suc_gba.toLocaleString('es-AR')+' en el Gran Buenos Aires.');
+  prod.forEach(p=>{if(BASKET.includes(p[2]))NAMES[p[2]]=p[0]});
+  // portada: el producto de la canasta con más diferencia entre sucursales de una misma cadena en CABA
+  let best=null;for(const e of BASKET){const r=await rec(e);if(!r)continue;const by={};r.p.forEach((p,j)=>{const s=S[j];if(s&&s[5]===1)(by[s[0]]=by[s[0]]||[]).push([p,s[1],s[2]])});
+    for(const [ch,arr] of Object.entries(by)){if(arr.length<30)continue;arr.sort((a,b)=>a[0]-b[0]);const ratio=arr[arr.length-1][0]/arr[0][0];if(ratio<1.8&&(!best||ratio>best.ratio))best={e,ch,arr,ratio}}}
+  if(best){const lo=best.arr[0],hi=best.arr[best.arr.length-1];set('heroT',(NAMES[best.e]||'')+' · '+best.ch+' en CABA');set('heroRange',fmt(lo[0])+' a '+fmt(hi[0]));set('heroNote','Misma cadena, mismo producto: precio de lista en '+best.arr.length+' sucursales, '+meta.fecha);
+    $('heroRows').innerHTML='<div class="mini-row"><span>Más barata: '+esc(lo[1])+'</span><b>'+fmt(lo[0])+'</b></div><div class="mini-row"><span>Más cara: '+esc(hi[1])+'</span><b>'+fmt(hi[0])+'</b></div><div class="mini-row"><span>Diferencia</span><span class="tag red">+'+Math.round((hi[0]/lo[0]-1)*100)+'%</span></div>'}
+  render()}catch(err){$('geoMsg').textContent='No se pudieron cargar los datos.'}})();
+}
+</script>
+</body>
+</html>
